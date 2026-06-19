@@ -1,4 +1,18 @@
-"""CFAR检测模块 - 恒虚警率检测"""
+"""CFAR检测模块 - 恒虚警率检测
+
+原理说明:
+    CFAR(Constant False Alarm Rate)检测器通过估计待检单元周围的
+    噪声电平，自适应设定检测门限，保证在不同杂波背景下维持
+    恒定的虚警概率。
+
+    检测逻辑: 待检单元功率 > alpha * noise_estimate
+    其中 alpha = N * (Pfa^(-1/N) - 1), N为参考单元总数
+
+    支持三种方法:
+    - CA-CFAR (单元平均): 取参考单元均值作为噪声估计
+    - GO-CFAR (最大值): 取左右参考单元均值中的较大者，抑制杂波边缘
+    - OS-CFAR (有序统计): 取排序后的第k个值，抑制多目标干扰
+"""
 
 import numpy as np
 from typing import List, Tuple
@@ -18,9 +32,9 @@ class CFARDetector:
             pfa: 目标虚警概率
             method: 检测方法 (CA-CFAR / OS-CFAR / GO-CFAR)
         """
-        self.guard_cells = guard_cells
-        self.reference_cells = reference_cells
-        self.pfa = pfa
+        self.guard_cells = int(guard_cells)
+        self.reference_cells = int(reference_cells)
+        self.pfa = float(pfa)
         self.method = method
         self._threshold_factor = self._compute_threshold_factor()
 

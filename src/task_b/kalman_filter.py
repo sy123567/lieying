@@ -1,4 +1,22 @@
-"""卡尔曼滤波模块 - 目标状态估计与预测"""
+"""卡尔曼滤波模块 - 目标状态估计与预测
+
+原理说明:
+    线性卡尔曼滤波器实现目标运动状态的最优估计。采用匀速运动模型(CV Model),
+    状态向量包含位置和速度共6维。
+
+    状态方程: x(k+1) = F * x(k) + w(k)    w~N(0,Q)
+    观测方程: z(k) = H * x(k) + v(k)       v~N(0,R)
+
+    滤波递推:
+    1. 预测: x_pred = F * x, P_pred = F * P * F' + Q
+    2. 更新: K = P_pred * H' * (H * P_pred * H' + R)^-1
+             x = x_pred + K * (z - H * x_pred)
+             P = (I - K * H) * P_pred
+
+    马氏距离用于数据关联中的门限判断:
+        d_M = sqrt((z - H*x)' * S^-1 * (z - H*x))
+    其中 S = H*P*H' + R 为新息协方差。
+"""
 
 import numpy as np
 from typing import Tuple
