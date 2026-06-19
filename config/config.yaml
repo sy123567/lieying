@@ -1,0 +1,112 @@
+# 猎鹰雷达目标检测与分类系统配置
+
+# 数据路径配置
+data:
+  task_a_signal: "a)_Target_dataset.mat"
+  task_b_track_a: "b)_Track_A_dataset.csv"
+  task_b_track_b: "b)_Track_B_dataset.csv"
+  task_c_train: "c)_classification_dataset_split"
+  task_c_test: "c)_classification_test_data"
+
+# 任务a: 雷达信号处理参数
+task_a:
+  # 脉冲压缩参数
+  pulse_compression:
+    num_pulses: 300
+    num_range_bins: 8000
+    bandwidth: 10.0e6        # 带宽 Hz
+    pulse_width: 10.0e-6     # 脉宽 s
+    sample_rate: 20.0e6      # 采样率 Hz
+  # 相参积累参数
+  coherent_integration:
+    num_cpi: 300             # CPI脉冲数
+    fft_size: 512            # 多普勒FFT点数
+  # CFAR检测参数
+  cfar:
+    guard_cells: 4           # 保护单元数
+    reference_cells: 16      # 参考单元数
+    pfa: 1.0e-6              # 虚警概率
+    method: "CA-CFAR"        # CA-CFAR / OS-CFAR / GO-CFAR
+  # 参数估计
+  estimation:
+    range_resolution: 15.0   # 距离分辨率 m
+    velocity_resolution: 1.0 # 速度分辨率 m/s
+
+# 任务b: 目标跟踪参数
+task_b:
+  # 数据关联参数
+  association:
+    method: "nearest_neighbor"  # nearest_neighbor / GNN / JPDA
+    gate_threshold: 50.0        # 关联门限
+    distance_weight: 1.0
+    azimuth_weight: 2.0
+    elevation_weight: 2.0
+  # 卡尔曼滤波参数
+  kalman_filter:
+    process_noise: 1.0          # 过程噪声
+    measurement_noise: 10.0     # 观测噪声
+    state_dim: 6                # 状态维度 [x,y,z,vx,vy,vz]
+    measurement_dim: 3          # 观测维度 [r,az,el]
+  # 航迹管理参数
+  track_management:
+    init_threshold: 3           # 起始确认帧数
+    delete_threshold: 5         # 终止丢失帧数
+    min_track_length: 15        # 最短航迹长度
+
+# 任务c: 航迹分类参数
+task_c:
+  # 特征提取
+  features:
+    - "mean_velocity"
+    - "std_velocity"
+    - "mean_range"
+    - "std_range"
+    - "mean_snr"
+    - "std_snr"
+    - "mean_azimuth"
+    - "std_azimuth"
+    - "mean_elevation"
+    - "std_elevation"
+    - "track_length"
+    - "range_rate"
+    - "azimuth_rate"
+  # 分类器
+  classifier:
+    method: "random_forest"     # random_forest / svm / gradient_boosting
+    n_estimators: 200
+    max_depth: 15
+    random_state: 42
+
+# 决赛: AI分类参数
+finals:
+  # 目标类型映射 (6类->3类)
+  class_mapping:
+    "Fixed-wing UAV": "UAV"
+    "Rotary drone": "UAV"
+    "Helicopter": "Civil Aviation"
+    "Bird": "Bird"
+    "Passenger ship": "Civil Aviation"
+    "Speedboat": "Civil Aviation"
+  # 模型参数
+  model:
+    input_features: 5           # A_m, E_m, R_m, SNR, V_m
+    hidden_layers: [128, 64, 32]
+    dropout: 0.3
+    learning_rate: 0.001
+    epochs: 100
+    batch_size: 32
+    sequence_length: 10         # 时序窗口长度
+  # 训练参数
+  training:
+    train_ratio: 0.8
+    val_ratio: 0.1
+    test_ratio: 0.1
+    early_stopping_patience: 10
+
+# 输出配置
+output:
+  dir: "outputs"
+  target_submission: "outputs/Target_submission.csv"
+  track_a_submission: "outputs/Track_A_submission.csv"
+  track_b_submission: "outputs/Track_B_submission.csv"
+  predictions: "outputs/predictions.csv"
