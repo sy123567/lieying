@@ -19,10 +19,10 @@ class ParameterEstimator:
             num_range_bins: 距离采样点数
             fft_size: 多普勒FFT点数
         """
-        self.range_resolution = range_resolution
-        self.velocity_resolution = velocity_resolution
-        self.num_range_bins = num_range_bins
-        self.fft_size = fft_size
+        self.range_resolution = float(range_resolution)
+        self.velocity_resolution = float(velocity_resolution)
+        self.num_range_bins = int(num_range_bins)
+        self.fft_size = int(fft_size)
 
     def estimate_range(self, range_indices: np.ndarray) -> np.ndarray:
         """
